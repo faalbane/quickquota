@@ -24,7 +24,7 @@ notarized() { # what, then the spctl arguments
   echo "ok  $1: $(grep -E '^(source|origin)=' <<<"$said" | paste -sd' ' -)"
 }
 
-ticket() { xcrun stapler validate -q "$2" || { echo "$1 has no notarization ticket stapled to it" >&2; exit 1; }; }
+ticket() { "$again" xcrun stapler validate -q "$2" || { echo "$1 has no notarization ticket stapled to it" >&2; exit 1; }; }
 
 ticket "disk image" "$work/download.dmg"
 notarized "disk image" --type open --context context:primary-signature "$work/download.dmg"
