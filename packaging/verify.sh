@@ -5,6 +5,8 @@
 set -euo pipefail
 dmg="${1:?usage: packaging/verify.sh path/to/App.dmg}"
 
+again="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/again.sh"
+
 work="$(mktemp -d)"
 mount="$work/mount"
 mkdir "$mount"
@@ -27,7 +29,7 @@ ticket() { xcrun stapler validate -q "$2" || { echo "$1 has no notarization tick
 ticket "disk image" "$work/download.dmg"
 notarized "disk image" --type open --context context:primary-signature "$work/download.dmg"
 
-hdiutil attach -nobrowse -readonly -quiet -mountpoint "$mount" "$work/download.dmg"
+"$again" hdiutil attach -nobrowse -readonly -mountpoint "$mount" "$work/download.dmg" >/dev/null
 app="$(find "$mount" -maxdepth 1 -name '*.app')"
 [[ -d "$app" ]] || { echo "expected one app in the disk image" >&2; exit 1; }
 [[ "$(readlink "$mount/Applications")" == "/Applications" ]] || { echo "no Applications shortcut" >&2; exit 1; }

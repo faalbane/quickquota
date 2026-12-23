@@ -8,6 +8,8 @@ dmg="${1:?usage: packaging/smoke.sh path/to/App.dmg [--demo]}"
 shift
 seconds=10
 
+again="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/again.sh"
+
 work="$(mktemp -d)"
 mount="$work/mount"
 mkdir "$mount"
@@ -17,12 +19,12 @@ trap '[[ -z "$pid" ]] || kill "$pid" 2>/dev/null || true
   hdiutil detach "$mount" -force -quiet 2>/dev/null || true
   ! rmdir "$mount" 2>/dev/null || rm -rf "$work"' EXIT
 
-hdiutil attach -nobrowse -readonly -quiet -mountpoint "$mount" "$dmg"
+"$again" hdiutil attach -nobrowse -readonly -mountpoint "$mount" "$dmg" >/dev/null
 source_app="$(find "$mount" -maxdepth 1 -name '*.app')"
 name="$(basename "$source_app" .app)"
 app="$work/$name.app"
 ditto "$source_app" "$app"
-"$(dirname "${BASH_SOURCE[0]}")/again.sh" hdiutil detach "$mount" -quiet
+"$again" hdiutil detach "$mount" >/dev/null
 
 touch "$work/started"
 open -n -g "$app" --args "$@"
